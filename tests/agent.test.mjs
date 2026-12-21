@@ -12,6 +12,13 @@ test('matcher: specific names beat generic "name"', () => {
   assert.equal(matchField('first name'), 'firstName');
   assert.equal(matchField('mobile number'), 'phone');
   assert.equal(matchField('why us?'), undefined);
+  assert.equal(matchField('university / college name'), 'university');
+  assert.equal(matchField('highest degree'), 'degree');
+  assert.equal(matchField('field of study'), 'fieldOfStudy');
+  assert.equal(matchField('year of graduation'), 'graduationYear');
+  assert.equal(matchField('cgpa'), 'gpa');
+  assert.equal(matchField('notice period'), 'noticePeriod');
+  assert.equal(matchField('employer name'), 'currentCompany'); // education rules must not steal this
 });
 
 test('agent fills the fixture form and leaves free text alone', async () => {
@@ -38,6 +45,20 @@ test('LLM fallback fills unmatched labels and skips keys the profile lacks', asy
   const report = await fillFields(page, await scanFields(page), { email: 'ada@x.com' }, ask);
   assert.equal(await page.inputValue('#a'), 'ada@x.com');
   assert.equal(await page.inputValue('#b'), '');
+  await browser.close();
+});
+
+test('fills education fields from the profile', async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.setContent(`<label>University <input id="u"></label><label>Degree <select id="d"><option>Select</option><option>B.Tech</option></select></label>
+    <label>Field of study <input id="f"></label><label>Graduation year <input id="y"></label><label>CGPA <input id="g"></label>`);
+  const profile = { university: 'IIT Indore', degree: 'B.Tech', fieldOfStudy: 'CS', graduationYear: '2025', gpa: '8.5' };
+  await fillFields(page, await scanFields(page), profile);
+  assert.deepEqual(
+    await Promise.all(['#u', '#d', '#f', '#y', '#g'].map((s) => page.inputValue(s))),
+    ['IIT Indore', 'B.Tech', 'CS', '2025', '8.5'],
+  );
   await browser.close();
 });
 
