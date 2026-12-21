@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { scanFields } from './scanner.mjs';
+import { scanFields, openApply } from './scanner.mjs';
 import { fillFields } from './filler.mjs';
 import { askGroq } from './llm.mjs';
 
@@ -21,7 +21,9 @@ await page.waitForTimeout(2000); // shortcut: fixed wait for JS-rendered forms, 
 const ask = process.env.GROQ_API_KEY ? askGroq : undefined;
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 do {
-  const report = await fillFields(page, await scanFields(page), profile, ask);
+  let fields = await scanFields(page);
+  if (await openApply(page, fields)) fields = await scanFields(page);
+  const report = await fillFields(page, fields, profile, ask);
   for (const r of report) console.log(`${r.status.padEnd(5)} ${r.key ?? '-'} <- "${r.text.slice(0, 40)}"${r.error ? ` (${r.error})` : ''}`);
   // Modals, logins and multi-step forms: open the next form yourself, then fill again.
 } while ((await rl.question('\nEnter = fill again (after opening the form / next step), q = quit: ')).trim() !== 'q');

@@ -5,7 +5,7 @@ import { resolve, join } from 'node:path';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { matchField } from '../src/matcher.mjs';
-import { scanFields } from '../src/scanner.mjs';
+import { scanFields, openApply } from '../src/scanner.mjs';
 import { fillFields } from '../src/filler.mjs';
 
 test('matcher: specific names beat generic "name"', () => {
@@ -50,5 +50,15 @@ test('never fills honeypot or newsletter fields, even if the LLM maps them', asy
   assert.equal(await page.inputValue('#h'), '');
   assert.equal(await page.inputValue('#n'), '');
   assert.equal(await page.inputValue('#e'), 'ada@x.com');
+  await browser.close();
+});
+
+test('openApply reveals a hidden form, and never clicks when a real form is open', async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.setContent('<input placeholder="Subscribe to our newsletter"><button onclick="document.body.insertAdjacentHTML(\'beforeend\',\'<input placeholder=Email>\')">Apply Now</button>');
+  assert.equal(await openApply(page, await scanFields(page)), true);
+  assert.equal((await scanFields(page)).length, 2);
+  assert.equal(await openApply(page, await scanFields(page)), false); // form is open now
   await browser.close();
 });
