@@ -40,3 +40,15 @@ test('LLM fallback fills unmatched labels and skips keys the profile lacks', asy
   assert.equal(await page.inputValue('#b'), '');
   await browser.close();
 });
+
+test('never fills honeypot or newsletter fields, even if the LLM maps them', async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.setContent('<input name="hp_check" id="h"><input type="email" placeholder="Subscribe to our newsletter" id="n"><input type="email" placeholder="Email" id="e">');
+  const ask = async (labels) => Object.fromEntries(labels.map((l) => [l, 'email']));
+  await fillFields(page, await scanFields(page), { email: 'ada@x.com' }, ask);
+  assert.equal(await page.inputValue('#h'), '');
+  assert.equal(await page.inputValue('#n'), '');
+  assert.equal(await page.inputValue('#e'), 'ada@x.com');
+  await browser.close();
+});

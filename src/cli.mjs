@@ -18,10 +18,12 @@ const page = await browser.newPage();
 await page.goto(url, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2000); // shortcut: fixed wait for JS-rendered forms, use a selector wait if flaky
 
-const report = await fillFields(page, await scanFields(page), profile, process.env.GROQ_API_KEY ? askGroq : undefined);
-for (const r of report) console.log(`${r.status.padEnd(5)} ${r.key ?? '-'} <- "${r.text.slice(0, 40)}"${r.error ? ` (${r.error})` : ''}`);
-
+const ask = process.env.GROQ_API_KEY ? askGroq : undefined;
 const rl = createInterface({ input: process.stdin, output: process.stdout });
-await rl.question('\nReview the form, submit it yourself, then press Enter to close... ');
+do {
+  const report = await fillFields(page, await scanFields(page), profile, ask);
+  for (const r of report) console.log(`${r.status.padEnd(5)} ${r.key ?? '-'} <- "${r.text.slice(0, 40)}"${r.error ? ` (${r.error})` : ''}`);
+  // Modals, logins and multi-step forms: open the next form yourself, then fill again.
+} while ((await rl.question('\nEnter = fill again (after opening the form / next step), q = quit: ')).trim() !== 'q');
 await browser.close();
 rl.close();
