@@ -1,6 +1,6 @@
 // Fallback for labels the regex rules miss. Sends ONLY field labels and profile key names to Groq, never profile values.
 const URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile';
+const MODEL = process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b';
 
 // labels: string[]; keys: profile keys to choose from. Returns { [label]: key } for confident matches only.
 export async function askGroq(labels, keys, apiKey = process.env.GROQ_API_KEY) {
