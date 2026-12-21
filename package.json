@@ -4,16 +4,15 @@
   "description": "Playwright agent that auto-fills job application forms from a local profile. Never submits.",
   "scripts": {
     "test": "node --test tests/",
-    "start": "node --env-file-if-exists=.env src/cli.mjs"
+    "start": "node --env-file-if-exists=.env src/cli.mjs",
+    "demo": "node --env-file-if-exists=.env src/cli.mjs file://$PWD/tests/fixtures/form.html"
   },
-  "keywords": [
-    "playwright",
-    "job-application",
-    "autofill"
-  ],
   "license": "MIT",
   "type": "module",
   "dependencies": {
     "playwright": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
