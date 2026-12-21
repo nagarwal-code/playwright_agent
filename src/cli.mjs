@@ -1,0 +1,24 @@
+// Usage: node src/cli.mjs <job-form-url> [profile.json]
+// Fills known fields on a job application page. NEVER submits: you review and click Submit.
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+import { createInterface } from 'node:readline/promises';
+import { scanFields } from './scanner.mjs';
+import { fillFields } from './filler.mjs';
+
+const [url, profilePath = 'data/profile.json'] = process.argv.slice(2);
+if (!url) { console.error('Usage: node src/cli.mjs <url> [profile.json]'); process.exit(1); }
+const profile = JSON.parse(readFileSync(profilePath, 'utf8'));
+
+const browser = await chromium.launch({ headless: false });
+const page = await browser.newPage();
+await page.goto(url, { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(2000); // shortcut: fixed wait for JS-rendered forms, use a selector wait if flaky
+
+const report = await fillFields(page, await scanFields(page), profile);
+for (const r of report) console.log(`${r.status.padEnd(5)} ${r.key ?? '-'} <- "${r.text.slice(0, 40)}"${r.error ? ` (${r.error})` : ''}`);
+
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+await rl.question('\nReview the form, submit it yourself, then press Enter to close... ');
+await browser.close();
+rl.close();
