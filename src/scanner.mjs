@@ -1,3 +1,5 @@
+import { isTrap } from './matcher.mjs';
+
 // Step 1 (Look): describe every fillable field on the page.
 // Each field is tagged data-agent-id so the filler can target it from Node.
 export function scanFields(page) {
@@ -20,4 +22,15 @@ export function scanFields(page) {
     });
     return out;
   });
+}
+
+// If the page shows no real fields yet (only traps like newsletter boxes), click its Apply button/link to reveal the form.
+// Never fires when a form is already open, so it cannot hit a submit button. Returns true if it clicked.
+export async function openApply(page, fields) {
+  if (fields.some((f) => !isTrap(f.text))) return false;
+  const apply = page.getByRole('button', { name: /^apply( now| for this job)?$/i }).or(page.getByRole('link', { name: /^apply( now| for this job)?$/i })).first();
+  if (!(await apply.isVisible().catch(() => false))) return false;
+  await apply.click();
+  await page.waitForTimeout(2000); // shortcut: fixed wait for the form to render
+  return true;
 }
