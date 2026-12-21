@@ -2,6 +2,7 @@
 // Fills known fields on a job application page. NEVER submits: you review and click Submit.
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { scanFields } from './scanner.mjs';
 import { fillFields } from './filler.mjs';
@@ -10,6 +11,7 @@ import { askGroq } from './llm.mjs';
 const [url, profilePath = 'data/profile.json'] = process.argv.slice(2);
 if (!url) { console.error('Usage: node src/cli.mjs <url> [profile.json]'); process.exit(1); }
 const profile = JSON.parse(readFileSync(profilePath, 'utf8'));
+if (profile.resume) profile.resume = resolve(dirname(profilePath), profile.resume); // relative to the profile file, not the cwd
 
 const browser = await chromium.launch({ headless: false });
 const page = await browser.newPage();
