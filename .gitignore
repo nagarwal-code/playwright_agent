@@ -2,3 +2,4 @@ node_modules/
 data/profile.json
 data/resume.pdf
 .env
+data/resume.html
