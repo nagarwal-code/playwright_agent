@@ -25,3 +25,14 @@ test('agent fills the fixture form and leaves free text alone', async () => {
   assert.equal(report.filter((r) => r.status === 'fail').length, 0);
   await browser.close();
 });
+
+test('LLM fallback fills unmatched labels and skips keys the profile lacks', async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.setContent('<label>Reach me on <input id="a"></label><label>Mystery <input id="b"></label>');
+  const ask = async (labels) => Object.fromEntries(labels.map((l) => [l, l.includes('reach') ? 'email' : 'salary']));
+  const report = await fillFields(page, await scanFields(page), { email: 'ada@x.com' }, ask);
+  assert.equal(await page.inputValue('#a'), 'ada@x.com');
+  assert.equal(await page.inputValue('#b'), '');
+  await browser.close();
+});

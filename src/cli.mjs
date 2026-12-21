@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { scanFields } from './scanner.mjs';
 import { fillFields } from './filler.mjs';
+import { askGroq } from './llm.mjs';
 
 const [url, profilePath = 'data/profile.json'] = process.argv.slice(2);
 if (!url) { console.error('Usage: node src/cli.mjs <url> [profile.json]'); process.exit(1); }
@@ -15,7 +16,7 @@ const page = await browser.newPage();
 await page.goto(url, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2000); // shortcut: fixed wait for JS-rendered forms, use a selector wait if flaky
 
-const report = await fillFields(page, await scanFields(page), profile);
+const report = await fillFields(page, await scanFields(page), profile, process.env.GROQ_API_KEY ? askGroq : undefined);
 for (const r of report) console.log(`${r.status.padEnd(5)} ${r.key ?? '-'} <- "${r.text.slice(0, 40)}"${r.error ? ` (${r.error})` : ''}`);
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
