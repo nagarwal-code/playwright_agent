@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { resolve } from 'node:path';
+import { resolve, join } from 'node:path';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { matchField } from '../src/matcher.mjs';
 import { scanFields } from '../src/scanner.mjs';
 import { fillFields } from '../src/filler.mjs';
@@ -16,7 +18,9 @@ test('agent fills the fixture form and leaves free text alone', async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto('file://' + resolve('tests/fixtures/form.html'));
-  const profile = { firstName: 'Ada', email: 'ada@x.com', country: 'India', resume: resolve('tests/fixtures/resume.pdf') };
+  const resume = join(mkdtempSync(join(tmpdir(), 'agent-')), 'resume.pdf'); // throwaway file, so no resume lives in the repo's tests
+  writeFileSync(resume, '%PDF-1.4');
+  const profile = { firstName: 'Ada', email: 'ada@x.com', country: 'India', resume };
   const report = await fillFields(page, await scanFields(page), profile);
   assert.equal(await page.inputValue('[name=first_name]'), 'Ada');
   assert.equal(await page.inputValue('#e'), 'ada@x.com');

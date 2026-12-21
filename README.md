@@ -32,7 +32,7 @@ src/
   llm.mjs        decide: optional Groq fallback for labels the rules miss
   filler.mjs     act:    fill / select / upload, returns a report
 data/            profile.example.json (tracked); your profile.json + resume.pdf (gitignored)
-tests/           agent.test.mjs + fixtures/ (sample form, dummy resume)
+tests/           agent.test.mjs + fixtures/form.html (sample form)
 ```
 
 ## Limits
