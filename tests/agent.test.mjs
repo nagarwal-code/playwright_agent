@@ -6,6 +6,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { matchField } from '../src/matcher.mjs';
 import { scanFields, openApply } from '../src/scanner.mjs';
+import { checkCloudflare } from '../src/challenge.mjs';
 import { fillFields } from '../src/filler.mjs';
 
 test('matcher: specific names beat generic "name"', () => {
@@ -81,5 +82,17 @@ test('openApply reveals a hidden form, and never clicks when a real form is open
   assert.equal(await openApply(page, await scanFields(page)), true);
   assert.equal((await scanFields(page)).length, 2);
   assert.equal(await openApply(page, await scanFields(page)), false); // form is open now
+  await browser.close();
+});
+
+test('checkCloudflare reports none / pending / verified, without touching the widget', async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.setContent('<input name="email">');
+  assert.equal(await checkCloudflare(page), 'NO_CHALLENGE');
+  await page.setContent('<div class="cf-turnstile"></div><input type="hidden" name="cf-turnstile-response" value="">');
+  assert.equal(await checkCloudflare(page), 'CHALLENGE_PENDING');
+  await page.evaluate(() => { document.querySelector('[name=cf-turnstile-response]').value = 'tok'; });
+  assert.equal(await checkCloudflare(page), 'POTENTIALLY_VERIFIED');
   await browser.close();
 });
