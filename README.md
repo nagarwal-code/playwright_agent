@@ -1,0 +1,35 @@
+# Job Form Auto-Fill Agent
+
+Playwright agent that fills job application forms from your profile. It never submits: you review and click Submit.
+
+## Setup
+```bash
+npm install && npx playwright install chromium
+cp data/profile.example.json data/profile.json   # then edit it
+cp /path/to/your/resume.pdf data/resume.pdf      # both files are gitignored
+```
+
+## Run
+```bash
+npm start -- "https://company.com/careers/apply"
+npm test
+```
+
+## Layout
+| Path | Role |
+|------|------|
+| `src/cli.mjs` | Entry: opens browser, runs scan -> fill, waits for you |
+| `src/scanner.mjs` | Look: lists every fillable field and its label text |
+| `src/matcher.mjs` | Decide: label text -> profile key (edit `RULES` to add fields) |
+| `src/filler.mjs` | Act: fill / select / upload, returns a report |
+| `data/` | Your profile and resume |
+| `tests/` | Fixture form + tests |
+
+## Limits
+No iframes, radio/checkbox, custom (non-`<select>`) dropdowns, logins or CAPTCHAs.
+
+## Branching
+- `main`: always green (`npm test` passes). Never commit to it directly.
+- `feature/<name>`: one change per branch, branched from `main`, merged with `--no-ff` (or a PR).
+- `fix/<name>`: bug fixes, same flow.
+- Commit messages: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.

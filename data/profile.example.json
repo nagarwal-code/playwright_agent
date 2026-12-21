@@ -1,0 +1,16 @@
+{
+  "firstName": "Ada",
+  "lastName": "Lovelace",
+  "fullName": "Ada Lovelace",
+  "email": "your.email@example.com",
+  "phone": "9999999999",
+  "linkedin": "https://linkedin.com/in/your-handle",
+  "github": "https://github.com/your-handle",
+  "portfolio": "https://your-site.example.com",
+  "city": "Bengaluru",
+  "country": "India",
+  "currentCompany": "Your Company",
+  "currentTitle": "Software Engineer",
+  "yearsExperience": "2",
+  "resume": "./resume.pdf"
+}
