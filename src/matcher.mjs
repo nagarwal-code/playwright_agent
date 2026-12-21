@@ -24,3 +24,6 @@ const RULES = [
 ];
 
 export const matchField = (text) => RULES.find(([, re]) => re.test(text))?.[0];
+
+// Fields that must never be filled: bot honeypots and newsletter signups.
+export const isTrap = (text) => /\bhp_|honeypot|newsletter|subscribe/.test(text);
