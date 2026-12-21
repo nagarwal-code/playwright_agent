@@ -18,20 +18,22 @@ Without a key the agent runs on rules alone.
 
 ## Run
 ```bash
-npm start -- "https://company.com/careers/apply"
+npm run demo                              # fill the bundled sample form
+npm start -- "https://company.com/apply"  # fill a real application page
 npm test
 ```
 
 ## Layout
-| Path | Role |
-|------|------|
-| `src/cli.mjs` | Entry: opens browser, runs scan -> fill, waits for you |
-| `src/scanner.mjs` | Look: lists every fillable field and its label text |
-| `src/matcher.mjs` | Decide: label text -> profile key (edit `RULES` to add fields) |
-| `src/llm.mjs` | Optional Groq fallback for labels the rules miss |
-| `src/filler.mjs` | Act: fill / select / upload, returns a report |
-| `data/` | Your profile and resume |
-| `tests/` | Fixture form + tests |
+```
+src/
+  cli.mjs        entry: open browser -> scan -> fill -> wait for you (never submits)
+  scanner.mjs    look:   list every fillable field and its label text
+  matcher.mjs    decide: label text -> profile key (edit RULES to add fields)
+  llm.mjs        decide: optional Groq fallback for labels the rules miss
+  filler.mjs     act:    fill / select / upload, returns a report
+data/            profile.example.json (tracked); your profile.json + resume.pdf (gitignored)
+tests/           agent.test.mjs + fixtures/ (sample form, dummy resume)
+```
 
 ## Limits
 No iframes, radio/checkbox, custom (non-`<select>`) dropdowns, logins or CAPTCHAs.

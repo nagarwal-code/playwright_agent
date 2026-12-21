@@ -15,8 +15,8 @@ test('matcher: specific names beat generic "name"', () => {
 test('agent fills the fixture form and leaves free text alone', async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.goto('file://' + resolve('tests/form.html'));
-  const profile = { firstName: 'Ada', email: 'ada@x.com', country: 'India', resume: resolve('tests/resume.pdf') };
+  await page.goto('file://' + resolve('tests/fixtures/form.html'));
+  const profile = { firstName: 'Ada', email: 'ada@x.com', country: 'India', resume: resolve('tests/fixtures/resume.pdf') };
   const report = await fillFields(page, await scanFields(page), profile);
   assert.equal(await page.inputValue('[name=first_name]'), 'Ada');
   assert.equal(await page.inputValue('#e'), 'ada@x.com');
